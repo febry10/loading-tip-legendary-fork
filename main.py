@@ -54,6 +54,20 @@ TIP = (
 )
 
 
+def count_words(line: str) -> int:
+    """Count words by whitespace splitting (the strictest simple gate)."""
+    return len(line.split())
+
+
+def is_single_sentence(line: str) -> bool:
+    """True when the line ends with one period and contains no other.
+
+    The tip carries no abbreviations, so exactly one '.' in total —
+    the terminal one — is the clearest proof of a single sentence.
+    """
+    return line.endswith(".") and line.count(".") == 1
+
+
 def main() -> None:
     os.umask(0o022)
     output_path = os.environ.get("OUTPUT_PATH", "/output/entry.txt")
@@ -66,8 +80,9 @@ def main() -> None:
         lines = [line.strip() for line in fh if line.strip()]
     assert len(lines) == 1, f"expected exactly 1 non-blank line, got {len(lines)}"
     line = lines[0]
-    assert len(line.split()) <= 25, f"word count {len(line.split())} exceeds 25"
+    assert count_words(line) <= 25, f"word count {count_words(line)} exceeds 25"
     assert 1 <= len(line) <= 160, f"char count {len(line)} outside 1-160"
+    assert is_single_sentence(line), "tip must be exactly one sentence (one terminal period)"
 
 
 if __name__ == "__main__":
